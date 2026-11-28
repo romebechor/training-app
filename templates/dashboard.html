@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}היום - {{ profile.name }}{% endblock %}
+{% block content %}
+    <h1>היי {{ profile.name }} 👋</h1>
+    <p class="subtitle">מטרה: <strong>{{ goal_info.label }}</strong> · {{ profile.days_per_week }} ימי אימון בשבוע</p>
+
+    <section class="card">
+        <h2>סימון אימון שבוצע היום</h2>
+        <p class="muted">בחרי את היום שהתאמנת עליו, ואם בא לך - אפשר להוסיף דופק ממוצע וקלוריות מהשעון (ידנית בינתיים).</p>
+        {% for day in days %}
+            <details class="mark-workout">
+                <summary>{{ day.day_name }} - סימון כבוצע</summary>
+                <form method="post" action="{{ url_for('complete_workout', day_id=day.id) }}" class="inline-form add-exercise-form">
+                    <input type="hidden" name="workout_date" value="{{ today }}">
+                    <label class="mini-label">דופק ממוצע <input type="number" name="avg_heart_rate" placeholder="לדוגמה: 138" min="0" max="250"></label>
+                    <label class="mini-label">קלוריות <input type="number" name="calories_burned" placeholder="לדוגמה: 420" min="0"></label>
+                    <input type="text" name="note" placeholder="הערה קצרה (לא חובה)">
+                    <button type="submit" class="btn btn-small btn-primary">✔ סימון</button>
+                </form>
+            </details>
+        {% endfor %}
+    </section>
+
+    <section class="card">
+        <h2>תמונת מצב שבועית ({{ report.week_start }} - {{ report.week_end }})</h2>
+        <p>
+            <strong>{{ report.completed_workouts }} / {{ report.planned_workouts }}</strong> אימונים הושלמו השבוע
+            {% if report.avg_heart_rate %} · דופק ממוצע: <strong>{{ report.avg_heart_rate }}</strong>{% endif %}
+            {% if report.total_calories %} · סה"כ קלוריות: <strong>{{ report.total_calories }}</strong>{% endif %}
+        </p>
+
+        {% if report.weight_trend %}
+            <p class="muted">
+                משקל: {{ report.weight_trend.baseline_kg }} ק"ג ({{ report.weight_trend.baseline_date }})
+                → {{ report.weight_trend.latest_kg }} ק"ג ({{ report.weight_trend.latest_date }})
+                · שינוי: {{ report.weight_trend.change_kg }} ק"ג
+            </p>
+        {% endif %}
+
+        {% if report.muscle_group_percent %}
+            <h3>אחוז נפח אימון לפי קבוצת שריר</h3>
+            <div class="bar-chart">
+                {% for group, percent in report.muscle_group_percent.items() %}
+                    <div class="bar-row">
+                        <span class="bar-label">{{ group }}</span>
+                        <div class="bar-track"><div class="bar-fill" style="width: {{ percent }}%"></div></div>
+                        <span class="bar-value">{{ percent }}%</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">עדיין לא סימנת אימונים השבוע - התמונה תופיע כאן ברגע שתתחילי.</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2>מה סימנת השבוע</h2>
+        {% if week_logs|length == 0 %}
+            <p class="muted">עדיין אין רשומות השבוע.</p>
+        {% else %}
+            <table class="table">
+                <thead><tr><th>תאריך</th><th>יום אימון</th><th>דופק</th><th>קלוריות</th><th></th></tr></thead>
+                <tbody>
+                    {% for log in week_logs %}
+                        <tr>
+                            <td>{{ log.workout_date }}</td>
+                            <td>{{ log.day_name }}</td>
+                            <td>{{ log.avg_heart_rate or "-" }}</td>
+                            <td>{{ log.calories_burned or "-" }}</td>
+                            <td>
+                                <form method="post" action="{{ url_for('delete_workout_log', log_id=log.id) }}" class="inline-form">
+                                    <button type="submit" class="btn btn-small btn-danger">מחיקה</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

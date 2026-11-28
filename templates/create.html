@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}יצירת תוכנית חדשה{% endblock %}
+{% block content %}
+    <h1>בואי נבנה לך תוכנית אימונים</h1>
+    <form method="post" class="card form">
+        <label>
+            שם
+            <input type="text" name="name" required placeholder="לדוגמה: רומי">
+        </label>
+
+        <label>
+            מהי המטרה העיקרית?
+            <select name="goal" required>
+                {% for key, g in goals.items() %}
+                    <option value="{{ key }}">{{ g.label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            כמה ימים בשבוע אפשר להתאמן?
+            <select name="days_per_week" required>
+                <option value="3">3 ימים</option>
+                <option value="4">4 ימים</option>
+                <option value="5">5 ימים</option>
+            </select>
+        </label>
+
+        <label>
+            רמת ניסיון באימוני התנגדות
+            <select name="experience_level">
+                <option value="beginner">מתחילה</option>
+                <option value="intermediate">בינונית</option>
+                <option value="advanced">מתקדמת</option>
+            </select>
+        </label>
+
+        <button type="submit" class="btn btn-primary">בני לי תוכנית</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}תוכניות אימונים שלי{% endblock %}</title>
+
+    <!-- הגדרות PWA - כדי שאפשר יהיה להוסיף למסך הבית באייפון ושזה ייראה כמו אפליקציה -->
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+    <meta name="theme-color" content="#db7093">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="אימונים">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="logo" href="{{ url_for('dashboard') }}">💗 האימונים שלי</a>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">היום</a>
+            <a href="{{ url_for('view_program') }}">התוכנית</a>
+            <a href="{{ url_for('weight') }}">משקל</a>
+            <a href="{{ url_for('chat') }}">צ'אט</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-wrap">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="{{ url_for('dashboard') }}">🏠<span>היום</span></a>
+        <a href="{{ url_for('view_program') }}">📋<span>תוכנית</span></a>
+        <a href="{{ url_for('weight') }}">⚖️<span>משקל</span></a>
+        <a href="{{ url_for('chat') }}">💬<span>צ'אט</span></a>
+    </nav>
+</body>
+</html>
