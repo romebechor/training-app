@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}צ'אט עם סוכן האימון{% endblock %}
+{% block content %}
+    <h1>צ'אט עם סוכן האימון שלך</h1>
+
+    {% if not configured %}
+        <div class="card">
+            <p>
+                הצ'אט עדיין לא מחובר ל-Claude API. כדי להפעיל אותו, צריך להוסיף משתנה סביבה
+                בשם <code>ANTHROPIC_API_KEY</code> בהגדרות השרת (ראי במדריך הפריסה ב-README).
+            </p>
+        </div>
+    {% endif %}
+
+    <section class="card chat-window">
+        {% if messages|length == 0 %}
+            <p class="muted">עדיין אין הודעות. אפשר להתחיל, למשל: "שקלתי את עצמי היום ואני מרגישה שלא אכלתי מספיק השבוע".</p>
+        {% endif %}
+        {% for m in messages %}
+            <div class="chat-bubble chat-{{ m.role }}">
+                <strong>{{ "את" if m.role == "user" else "הסוכן" }}:</strong>
+                <span>{{ m.content }}</span>
+            </div>
+        {% endfor %}
+    </section>
+
+    <form method="post" class="inline-form chat-form">
+        <input type="text" name="message" placeholder="כתבי הודעה..." required autofocus>
+        <button type="submit" class="btn btn-primary">שליחה</button>
+    </form>
+{% endblock %}

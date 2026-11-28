@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}מעקב משקל{% endblock %}
+{% block content %}
+    <h1>מעקב משקל</h1>
+
+    <form method="post" class="card form">
+        <label>
+            תאריך
+            <input type="date" name="log_date" value="{{ today }}">
+        </label>
+        <label>
+            משקל (ק"ג)
+            <input type="number" step="0.1" name="weight_kg" required placeholder="לדוגמה: 62.5">
+        </label>
+        <label>
+            הערה (לא חובה)
+            <input type="text" name="note" placeholder="איך הרגשת, מה אכלת וכו'">
+        </label>
+        <button type="submit" class="btn btn-primary">שמירה</button>
+    </form>
+
+    <section class="card">
+        <h2>היסטוריה</h2>
+        {% if logs|length == 0 %}
+            <p class="muted">עדיין לא נשמרו מדידות משקל.</p>
+        {% else %}
+            <table class="table">
+                <thead><tr><th>תאריך</th><th>משקל</th><th>הערה</th></tr></thead>
+                <tbody>
+                    {% for log in logs %}
+                        <tr>
+                            <td>{{ log.log_date }}</td>
+                            <td>{{ log.weight_kg }} ק"ג</td>
+                            <td>{{ log.note or "-" }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </section>
+{% endblock %}

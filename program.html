@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}התוכנית של {{ profile.name }}{% endblock %}
+{% block content %}
+    <h1>התוכנית של {{ profile.name }}</h1>
+    <p class="subtitle">
+        מטרה: <strong>{{ goal_info.label }}</strong> ·
+        {{ profile.days_per_week }} ימי אימון בשבוע ·
+        {{ goal_info.sets }} סטים בד"כ · {{ goal_info.reps }} חזרות · מנוחה {{ goal_info.rest }}
+    </p>
+
+    {% for entry in days_data %}
+        {% set day = entry.day %}
+        <section class="card day-card">
+            <h2>{{ day.day_name }}</h2>
+
+            {% if entry.exercises|length == 0 %}
+                <p class="muted">אין עדיין תרגילים ביום הזה.</p>
+            {% else %}
+                <table class="table">
+                    <thead>
+                        <tr><th>תרגיל</th><th>קבוצת שריר</th><th>ציוד</th><th>סטים</th><th>חזרות</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for ex in entry.exercises %}
+                            <tr>
+                                <td>{{ ex.exercise_name }}</td>
+                                <td>{{ ex.muscle_group }}</td>
+                                <td>{{ ex.equipment }}</td>
+                                <td>{{ ex.sets }}</td>
+                                <td>{{ ex.reps }}</td>
+                                <td>
+                                    <form method="post" action="{{ url_for('delete_exercise', pe_id=ex.id) }}" class="inline-form">
+                                        <button type="submit" class="btn btn-small btn-danger">הסרה</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+
+            <details class="add-exercise">
+                <summary>+ הוספת תרגיל ליום זה</summary>
+                <form method="post" action="{{ url_for('add_exercise', day_id=day.id) }}" class="inline-form add-exercise-form">
+                    <select name="exercise_id" required>
+                        {% set current_group = "" %}
+                        {% for ex in all_exercises %}
+                            {% if ex.muscle_group != current_group %}
+                                {% if current_group != "" %}</optgroup>{% endif %}
+                                <optgroup label="{{ ex.muscle_group }}">
+                                {% set current_group = ex.muscle_group %}
+                            {% endif %}
+                            <option value="{{ ex.id }}">{{ ex.name }}</option>
+                        {% endfor %}
+                        </optgroup>
+                    </select>
+                    <input type="text" name="sets" placeholder="סטים" value="{{ goal_info.sets }}" size="4">
+                    <input type="text" name="reps" placeholder="חזרות" value="{{ goal_info.reps }}" size="8">
+                    <button type="submit" class="btn btn-small btn-primary">הוסף</button>
+                </form>
+            </details>
+        </section>
+    {% endfor %}
+{% endblock %}
